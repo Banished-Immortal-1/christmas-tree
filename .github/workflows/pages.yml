@@ -25,17 +25,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Ensure site files are in the repository
+      - name: Ensure the encrypted page is in the repository
         run: |
           set -euo pipefail
-          if ! grep -q 'id="nameGate"' index.html 2>/dev/null; then
-            curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/DuywENmtmx" -o index.html
-            curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/kDo7sssUBM" -o LICENSE
-            grep -q 'id="nameGate"' index.html
+          if ! grep -q 'id="vaultGate"' index.html 2>/dev/null; then
+            curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/VW2e7LyTq0" -o index.html
+            if [ ! -f LICENSE ]; then
+              curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/kDo7sssUBM" -o LICENSE
+              git add LICENSE
+            fi
+            grep -q 'id="vaultGate"' index.html
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html LICENSE
-            git commit -m "Add the personalized Christmas tree page"
+            git add index.html
+            git commit -m "Encrypt the Christmas page with an access passphrase"
             git push
           fi
 
